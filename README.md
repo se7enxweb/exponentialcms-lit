@@ -83,6 +83,54 @@ module build.
 
 More in [docs/guide.md](docs/guide.md).
 
+## Features
+
+- **A query controller for any element**: runs when the element connects, aborts when it leaves, runs again on
+  reconnect; `value`, `error`, `pending`, `cacheTags`; `run(variables)` and `abort()`.
+- **No stale answers**: a newer run aborts the one before, and a late answer to a replaced run is dropped.
+- **Rich text as a template**: the stored XML of an `ezxmltext` field rendered by `@exponentialcms/richtext`, escaped
+  and link-checked, with your link, embed and custom tag renderers.
+- **Images**: an `<img>` of an image alias with width, height, a srcset and `sizes`; unsafe addresses render
+  `nothing`.
+- **Structural types**: any `ReactiveControllerHost` and any client with `execute()`; tests run in Node without a DOM.
+- ESM and CommonJS, strict types, no runtime dependencies (Lit, the client and richtext are peers).
+
+## Compatibility
+
+| | Supported | Tested in CI |
+|---|---|---|
+| Lit | 3.x | yes (3.3) |
+| Node.js (tests, SSR builds) | 20.19+, 22, 24 | yes |
+| Browsers | current Chrome, Edge, Firefox, Safari | no |
+| Lit SSR | templates yes, controller no (it runs in the browser) | no |
+| Exponential | 6.0 and later, GraphQL API on | daily live job |
+
+## Documentation
+
+Start at **[docs/README.md](docs/README.md)**: reading paths for beginners, framework developers, operations and
+maintainers.
+
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | the first hour |
+| [Installation](docs/installation.md), [Configuration](docs/configuration.md) | setup and every option |
+| [Query controller](docs/query-controller.md), [Templates](docs/templates.md) | the two parts in depth |
+| [API reference](docs/api-reference.md) | every export, generated from the source |
+| [Authentication](docs/authentication.md), [Errors](docs/errors-and-retries.md), [Caching](docs/caching.md) | |
+| [SSR, SSG and the edge](docs/rendering-ssr-ssg-edge.md), [Languages](docs/i18n.md) | |
+| [Testing](docs/testing.md), [Security](docs/security.md), [Performance](docs/performance.md) | |
+| [Troubleshooting](docs/troubleshooting.md), [FAQ](docs/faq.md), [Glossary](docs/glossary.md) | help |
+| [Exponential background](docs/exponential-background.md) | the server this talks to |
+| [Upgrading](docs/upgrading.md), [Maintainers](docs/maintainers.md) | policy and development |
+| [Examples](examples/README.md) | 8 runnable programs |
+
+## Development
+
+```bash
+npm ci
+npm run lint && npm run typecheck && npm test && npm run build && npm run check:cjs && npm run docs:check && npm run examples
+```
+
 ## License
 
 GNU General Public License v2.0 or (at your option) any later version. Copyright (C) Exponential Foundation and 7x.

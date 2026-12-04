@@ -1,5 +1,11 @@
 # Guide: Exponential with Lit
 
+**What this is.** A one-page tour of `@exponentialcms/lit`: setup, queries, rich text, images, server rendering and the
+common pitfalls. **When to use it.** For an overview; every topic has its own page in depth (see [README.md](README.md)).
+
+Quick example: `setDefaultClient(createClient({ url }))`, then `new ExponentialQueryController(this, { document,
+variables })` in an element, then `richText()` and `expImage()` in `render()`.
+
 ## Setup
 
 Set the client once, before the first element connects:
@@ -18,7 +24,10 @@ into browser code.
 ## Queries
 
 ```ts
-private news = new ExponentialQueryController<{ children: { nodes: { name: string; url: string }[] } }>(this, {
+import { ExponentialQueryController } from '@exponentialcms/lit';
+
+// inside an element: new ExponentialQueryController(this, ...); here `host` stands for the element
+const news = new ExponentialQueryController<{ children: { nodes: { name: string; url: string }[] } }>(host, {
   document: 'query ($parentId: Int!) { children(parentId: $parentId, first: 10) { nodes { name url } } }',
   variables: { parentId: 2 },
 });
@@ -36,22 +45,43 @@ private news = new ExponentialQueryController<{ children: { nodes: { name: strin
 A property of the element as a variable: run in `willUpdate()` when it changed.
 
 ```ts
-willUpdate(changed: Map<string, unknown>) {
-  if (changed.has('nodeId')) void this.article.run({ id: this.nodeId });
+import { LitElement, type PropertyValues } from 'lit';
+import { ExponentialQueryController } from '@exponentialcms/lit';
+
+class ExpNode extends LitElement {
+  static override properties = { nodeId: { type: Number, attribute: 'node-id' } };
+  declare nodeId: number;
+  private article = new ExponentialQueryController<{ node: { name: string } | null }, { id: number }>(this, {
+    document: 'query ($id: Int) { node(id: $id) { name } }',
+    autoRun: false,
+  });
+  override willUpdate(changed: PropertyValues<this>) {
+    if (changed.has('nodeId')) void this.article.run({ id: this.nodeId });
+  }
 }
+customElements.define('exp-node', ExpNode);
 ```
 
 Build documents with `@exponentialcms/query` when selections come from configuration:
 
 ```ts
-const q = nodeQuery({ urlAlias: 'news' }, 'name').children({ first: 10 }, 'name url');
-new ExponentialQueryController(this, { document: q.document, variables: q.variables });
+import { ExponentialQueryController } from '@exponentialcms/lit';
+
+// q comes from @exponentialcms/query: nodeQuery({ urlAlias: 'news' }, 'name').children({ first: 10 }, 'name url')
+declare const q: { document: string; variables: Record<string, unknown> };
+new ExponentialQueryController(host, { document: q.document, variables: q.variables });
 ```
 
 ## Rich text
 
 ```ts
-html`<article>${richText(node.body.xml, { resolveLink, headingOffset: 1 })}</article>`
+import { html } from 'lit';
+import type { LinkAttributes } from '@exponentialcms/richtext';
+import { richText } from '@exponentialcms/lit';
+
+declare const node: Article;
+const resolveLink = (l: LinkAttributes) => (l.nodeId ? `/node/${l.nodeId}` : undefined);
+html`<article>${richText(node.body.xml, { resolveLink, headingOffset: 1 })}</article>`;
 ```
 
 `richText()` takes the stored XML or a tree of `parseRichText()`. The output of `toHtml()` is escaped and link-checked,
@@ -61,7 +91,11 @@ embedded objects; escape what you put in it (`escapeHtml()` of `@exponentialcms/
 ## Images
 
 ```ts
-html`${expImage(node.image, 'i1200', { srcSetAliases: ['i480', 'i1200'], sizes: '(min-width: 60em) 50vw, 100vw' })}`
+import { html } from 'lit';
+import { expImage } from '@exponentialcms/lit';
+
+declare const node: Article;
+html`${expImage(node.image, 'i1200', { srcSetAliases: ['i480', 'i1200'], sizes: '(min-width: 60em) 50vw, 100vw' })}`;
 ```
 
 Ask for the variations in the query: `image { alt variations(aliases: ["i480", "i1200"]) { alias url width height } }`.

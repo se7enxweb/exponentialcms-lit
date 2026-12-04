@@ -7,16 +7,56 @@
 
 import type { ExponentialClient, RequestOptions, TypedDocument } from '@exponentialcms/client';
 
-/** What the controller uses of a client: execute() (the answer with its cache tags). */
+/**
+ * What the controller uses of a client: `execute()`, which returns the data with its cache tags. Any
+ * `ExponentialClient` is one; so is a stand-in in a test.
+ *
+ * @example
+ * ```ts
+ * import { createClient } from '@exponentialcms/client';
+ * import type { QueryClient } from '@exponentialcms/lit';
+ *
+ * const site: QueryClient = createClient({ url: 'https://www.example.com', siteaccess: 'site' });
+ * ```
+ */
 export type QueryClient = Pick<ExponentialClient, 'execute'>;
 
-/** A reactive controller as Lit calls it. */
+/**
+ * A reactive controller as Lit calls it: `hostConnected()` when the element enters the page,
+ * `hostDisconnected()` when it leaves. `ExponentialQueryController` is one.
+ *
+ * @example
+ * ```ts
+ * import type { ReactiveControllerLike } from '@exponentialcms/lit';
+ *
+ * const logger: ReactiveControllerLike = {
+ *   hostConnected: () => console.log('connected'),
+ *   hostDisconnected: () => console.log('disconnected'),
+ * };
+ * ```
+ */
 export interface ReactiveControllerLike {
   hostConnected?(): void;
   hostDisconnected?(): void;
 }
 
-/** What the controller needs of its host (LitElement is one). */
+/**
+ * What the controller needs of its host: `addController()` and `requestUpdate()`. Every
+ * `LitElement` (any `ReactiveControllerHost`) is one, and so is a small object of your own, in tests or outside Lit.
+ *
+ * @example
+ * ```ts
+ * import { ExponentialQueryController, type ReactiveControllerHostLike, type ReactiveControllerLike } from '@exponentialcms/lit';
+ *
+ * const controllers: ReactiveControllerLike[] = [];
+ * const plainHost: ReactiveControllerHostLike = {
+ *   addController: (c) => void controllers.push(c),
+ *   requestUpdate: () => console.log('render again'),
+ * };
+ * const query = new ExponentialQueryController(plainHost, { client, document: '{ siteaccess { name } }' });
+ * controllers.forEach((c) => c.hostConnected?.()); // runs the query
+ * ```
+ */
 export interface ReactiveControllerHostLike {
   addController(controller: ReactiveControllerLike): void;
   requestUpdate(): void;
@@ -25,25 +65,55 @@ export interface ReactiveControllerHostLike {
 let defaultClient: QueryClient | undefined;
 
 /**
- * The client of every controller that is not given one.
+ * Sets the client of every controller that is not given one (`options.client`). Call it once, before
+ * the first element connects; `undefined` clears it. In the browser use an anonymous client, or one that signs in as the
+ * visitor: an API key in a bundle is public.
  *
- *   setDefaultClient(createClient({ url: 'https://www.example.com' }));
+ * @param client - The client, or `undefined`.
  *
- * In the browser, use an anonymous client (or one that signs in as the visitor): an API key in a bundle is public.
+ * @example
+ * ```ts
+ * import { createClient } from '@exponentialcms/client';
+ * import { setDefaultClient } from '@exponentialcms/lit';
+ *
+ * setDefaultClient(createClient({ url: 'https://www.example.com', siteaccess: 'site' }));
+ * ```
  */
 export function setDefaultClient(client: QueryClient | undefined): void {
   defaultClient = client;
 }
 
 /**
- * The client of setDefaultClient(), or undefined.
+ * The client set with {@link setDefaultClient}, or `undefined`.
  *
- *   const client = getDefaultClient();
+ * @example
+ * ```ts
+ * import { getDefaultClient } from '@exponentialcms/lit';
+ *
+ * if (!getDefaultClient()) console.warn('call setDefaultClient() before the first element connects');
+ * ```
  */
 export function getDefaultClient(): QueryClient | undefined {
   return defaultClient;
 }
 
+/**
+ * The options of {@link ExponentialQueryController}: the query, its first variables,
+ * the client, whether it runs on connect, and the options of each request.
+ *
+ * @example
+ * ```ts
+ * import type { ExponentialQueryControllerOptions } from '@exponentialcms/lit';
+ *
+ * const options: ExponentialQueryControllerOptions<{ node: { name: string } | null }, { id: number }> = {
+ *   document: 'query ($id: Int) { node(id: $id) { name } }',
+ *   variables: { id: 2 },
+ *   client,
+ *   autoRun: true,
+ *   requestOptions: { headers: { 'X-Front-End': 'lit' } },
+ * };
+ * ```
+ */
 export interface ExponentialQueryControllerOptions<TData, TVariables> {
   document: TypedDocument<TData, TVariables> | string;
   /** The variables of the first run (and of every run on reconnect). */
@@ -60,17 +130,35 @@ export interface ExponentialQueryControllerOptions<TData, TVariables> {
 }
 
 /**
- * A query of an element.
+ * A Lit reactive controller that runs a query for its element. It runs when the element
+ * connects (unless `autoRun: false`), aborts the request when the element leaves the page, and runs again on reconnect.
+ * `run(variables)` aborts the run before it, and an answer that arrives late is dropped, so a stale answer never
+ * overwrites a newer one. Every change of `value`, `error`, `pending` and `cacheTags` asks the host to render.
  *
- *   class NewsItem extends LitElement {
- *     static properties = { nodeId: { type: Number, attribute: 'node-id' } };
- *     private query = new ExponentialQueryController<{ node: { name: string } | null }>(this, {
- *       document: 'query ($id: Int) { node(id: $id) { name } }',
- *       autoRun: false,
- *     });
- *     willUpdate(changed) { if (changed.has('nodeId')) this.query.run({ id: this.nodeId }); }
- *     render() { return this.query.pending ? html`...` : html`<h2>${this.query.value?.node?.name}</h2>`; }
+ * The host type is structural: any `ReactiveControllerHost` works, `LitElement` included.
+ *
+ * @example
+ * ```ts
+ * import { LitElement, html, type PropertyValues } from 'lit';
+ * import { ExponentialQueryController } from '@exponentialcms/lit';
+ *
+ * class NewsItem extends LitElement {
+ *   static override properties = { nodeId: { type: Number, attribute: 'node-id' } };
+ *   declare nodeId: number;
+ *   private query = new ExponentialQueryController<{ node: { name: string } | null }, { id: number }>(this, {
+ *     document: 'query ($id: Int) { node(id: $id) { name } }',
+ *     autoRun: false,
+ *   });
+ *   override willUpdate(changed: PropertyValues<this>) {
+ *     if (changed.has('nodeId')) void this.query.run({ id: this.nodeId });
  *   }
+ *   override render() {
+ *     if (this.query.error) return html`<p>Could not load.</p>`;
+ *     return this.query.pending && !this.query.value ? html`<p>Loading</p>` : html`<h2>${this.query.value?.node?.name}</h2>`;
+ *   }
+ * }
+ * customElements.define('news-item', NewsItem);
+ * ```
  */
 export class ExponentialQueryController<TData = unknown, TVariables extends Record<string, unknown> = Record<string, unknown>> implements ReactiveControllerLike {
   /** The data of the latest answer (kept while the next one loads). */
