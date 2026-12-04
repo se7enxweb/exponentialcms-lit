@@ -150,3 +150,21 @@ test('expImage binds safe attributes, or renders nothing', () => {
   assert.equal(expImage(image, 'evil'), nothing);
   assert.equal(expImage(null, 'large'), nothing);
 });
+
+test('autoRun false: a run cut off by a disconnect runs again on reconnect, a finished one does not', async () => {
+  const { client, calls } = manualClient();
+  const host = fakeHost();
+  const q = new ExponentialQueryController(host, { client, document: 'q', autoRun: false });
+  host.connect();
+  void q.run({ id: 7 });
+  host.disconnect();
+  assert.equal(calls[0]?.signal?.aborted, true);
+  host.connect();
+  assert.equal(calls.length, 2, 'the aborted run is run again');
+  assert.deepEqual(calls[1]?.variables, { id: 7 });
+  calls[1]?.resolve({ ok: true });
+  await tick();
+  host.disconnect();
+  host.connect();
+  assert.equal(calls.length, 2, 'a finished run is not repeated');
+});

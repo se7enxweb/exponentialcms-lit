@@ -50,7 +50,10 @@ export interface ExponentialQueryControllerOptions<TData, TVariables> {
   variables?: TVariables;
   /** The client (default: setDefaultClient()). */
   client?: QueryClient;
-  /** Run when the host connects, and again when it reconnects (default true). */
+  /**
+   * Run when the host connects, and again when it reconnects (default true). With false, only a run that a
+   * disconnect aborted is run again on reconnect, with its variables.
+   */
   autoRun?: boolean;
   /** Options of each request (headers, operationName ...); the signal is the controller's own. */
   requestOptions?: Omit<RequestOptions, 'signal'>;
@@ -84,6 +87,8 @@ export class ExponentialQueryController<TData = unknown, TVariables extends Reco
   private variables: TVariables | undefined;
   private controller: AbortController | null = null;
   private sequence = 0;
+  /** A run was on its way when the host disconnected. */
+  private interrupted = false;
 
   constructor(host: ReactiveControllerHostLike, options: ExponentialQueryControllerOptions<TData, TVariables>) {
     this.host = host;
@@ -93,12 +98,18 @@ export class ExponentialQueryController<TData = unknown, TVariables extends Reco
   }
 
   hostConnected(): void {
-    if (this.options.autoRun !== false) {
+    const interrupted = this.interrupted;
+    this.interrupted = false;
+    // autoRun: every connect runs; otherwise only a run that a disconnect cut off is run again
+    if (this.options.autoRun !== false || interrupted) {
       void this.run(this.variables);
     }
   }
 
   hostDisconnected(): void {
+    if (this.pending) {
+      this.interrupted = true;
+    }
     this.abort();
   }
 

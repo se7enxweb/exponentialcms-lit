@@ -2,7 +2,7 @@
 
 [Lit](https://lit.dev) integration for the [Exponential CMS](https://github.com/se7enxweb/exponential): a reactive
 controller that runs a query for an element, aborts it when the element leaves the page and drops stale answers, and
-rich text and image templates. TypeScript, ESM and CommonJS, Node 20+, no runtime dependencies.
+rich text and image templates. TypeScript, ESM and CommonJS, Node 20.19+, no runtime dependencies.
 
 > Status: 1.0.0, not published yet. Peers: `lit` 3, `@exponentialcms/client`, `@exponentialcms/richtext`.
 
@@ -48,7 +48,7 @@ customElements.define('exp-article', ExpArticle);
 
 | Export | What it does |
 |---|---|
-| `new ExponentialQueryController(host, { document, variables?, client?, autoRun?, requestOptions? })` | a reactive controller: `value`, `error`, `pending`, `cacheTags`; `run(variables?)` (aborts the run before), `abort()`; runs on connect unless `autoRun: false`, aborts on disconnect |
+| `new ExponentialQueryController(host, { document, variables?, client?, autoRun?, requestOptions? })` | a reactive controller: `value`, `error`, `pending`, `cacheTags`; `run(variables?)` (aborts the run before), `abort()`; runs on connect unless `autoRun: false`, aborts on disconnect; a run cut off by a disconnect runs again on reconnect |
 | `setDefaultClient(client)`, `getDefaultClient()` | the client of every controller that is not given one |
 | `richText(xmlOrDocument, options?)` | a rich text as a `TemplateResult` (options of `toHtml()`: `resolveLink`, `renderEmbed`, `renderCustom`, `headingOffset`) |
 | `expImage(image, alias, options?)` | an `<img>` template of one image alias with width, height and a srcset, or `nothing` |
@@ -76,7 +76,8 @@ it is: escape what you put in it.
 ## Notes
 
 `lit` is published as ES modules only. The CommonJS build of this package loads it with `require()`, which needs a
-Node version that can require ES modules (20.19 or later, 22.12 or later); bundlers use the ES module build.
+Node version that can require ES modules: the package needs Node 20.19 or later (`engines`). Bundlers use the ES
+module build.
 
 More in [docs/guide.md](docs/guide.md).
 

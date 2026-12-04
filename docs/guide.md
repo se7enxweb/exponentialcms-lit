@@ -30,7 +30,8 @@ private news = new ExponentialQueryController<{ children: { nodes: { name: strin
   still arrives. It resolves with the data of this run, or undefined when it failed or was replaced.
 - `value` keeps the last data while the next run loads; `pending`, `error` and `cacheTags` describe the latest run.
   Each change asks the host to render (`requestUpdate()`).
-- `hostDisconnected` aborts the request on its way; `abort()` does the same by hand.
+- `hostDisconnected` aborts the request on its way; `abort()` does the same by hand. A run cut off by a disconnect
+  runs again when the element reconnects, also with `autoRun: false`.
 
 A property of the element as a variable: run in `willUpdate()` when it changed.
 
