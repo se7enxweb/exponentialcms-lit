@@ -1,5 +1,7 @@
 # @exponentialcms/lit
 
+[![CI](https://github.com/se7enxweb/exponentialcms-lit/actions/workflows/ci.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-lit/actions/workflows/ci.yml) [![Live integration](https://github.com/se7enxweb/exponentialcms-lit/actions/workflows/live.yml/badge.svg)](https://github.com/se7enxweb/exponentialcms-lit/actions/workflows/live.yml)
+
 [Lit](https://lit.dev) integration for the [Exponential CMS](https://github.com/se7enxweb/exponential): a reactive
 controller that runs a query for an element, aborts it when the element leaves the page and drops stale answers, and
 rich text and image templates. TypeScript, ESM and CommonJS, Node 20.19+, no runtime dependencies.
