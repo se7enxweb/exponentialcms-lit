@@ -5,6 +5,10 @@
 The first release on npm. The GitHub tag v1.0.0 marks an earlier state of this work and was never published
 to npm; everything since the start of the package is listed here.
 
+- Updated: the documentation names `richText()` and `expImage()` as the Lit form of the `RichText` and `ExpImage`
+  components of the other packages, and points to the custom elements of `@exponentialcms/web-components`.
+- Updated: README follows the package standard (install, quick start, API reference, configuration, errors,
+  runtime compatibility with what CI really tests, security, related packages, documentation, contributing).
 - Updated: The license expression is `MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later`, in that order everywhere.
   LICENSING.md explains the choice, the texts are in the root (LICENSE-*) and in LICENSES/ with REUSE.toml, so
   GitHub and npm both detect the licenses.
