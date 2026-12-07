@@ -144,3 +144,16 @@ image { alt variations(aliases: ["i480", "i1200"]) { alias url width height } }
 
 `loading` is `lazy` by default; pass `loading: 'eager'` for the image at the top of the page (the largest contentful
 paint), and give it a `sizes` that matches your layout.
+
+## The same components in the other packages
+
+`richText()` and `expImage()` are this package's form of the components every framework package of Exponential has:
+
+| Here (Lit) | React, Next.js, React Router | Solid, Qwik | Without a framework |
+|---|---|---|---|
+| `richText(xml, options)` | `<RichText xml>` | `<RichText xml>` | `<exp-richtext>` of `@exponentialcms/web-components` |
+| `expImage(image, alias, options)` | `<ExpImage image alias>` | `<ExpImage image alias>` | `<exp-image>` of `@exponentialcms/web-components` |
+
+They render the same rich text model (`@exponentialcms/richtext`) and the same image attributes (`imageAttributes()` of
+`@exponentialcms/client`). The custom elements of `@exponentialcms/web-components` can be used inside a Lit template
+as they are, for example where a page mixes Lit and plain HTML.
