@@ -13,9 +13,6 @@ Node 20.19+, no runtime dependencies.
 npm i @exponentialcms/lit @exponentialcms/client @exponentialcms/richtext lit
 ```
 
-> Not on npm yet: until the first release, install from GitHub instead:
-> `npm i github:se7enxweb/exponentialcms-lit github:se7enxweb/exponentialcms-client github:se7enxweb/exponentialcms-richtext lit`.
-
 Peer dependencies: `lit` ^3.0.0, `@exponentialcms/client` ^1.0.0, `@exponentialcms/richtext` ^1.0.0. Exponential 6.0
 or later with the GraphQL API switched on. More: [docs/installation.md](docs/installation.md).
 
