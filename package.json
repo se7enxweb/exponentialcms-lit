@@ -1,6 +1,6 @@
 {
   "name": "@exponentialcms/lit",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Lit integration for the Exponential CMS: a reactive controller for queries that aborts on disconnect and drops stale answers, and rich text and image templates.",
   "keywords": [
     "exponential",
